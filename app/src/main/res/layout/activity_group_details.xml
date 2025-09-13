@@ -1,0 +1,146 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/adminbgg">
+
+    <!-- Profile Icon at Top Right -->
+
+    <!-- Group Name -->
+    <ImageView
+        android:id="@+id/profileIcon"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_margin="12dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="32dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="12dp"
+        android:clickable="true"
+        android:contentDescription="Profile"
+        android:focusable="true"
+        android:src="@drawable/ic_profile" />
+
+    <TextView
+        android:id="@+id/groupNameText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="36dp"
+        android:layout_marginEnd="48dp"
+        android:layout_toStartOf="@id/profileIcon"
+        android:text="Group Name: AI Club"
+        android:textAppearance="?android:attr/textAppearanceLarge"
+        android:textColor="#212121"
+        android:textStyle="bold" />
+
+    <!-- Scrollable Content (Default Dashboard) -->
+    <ScrollView
+        android:id="@+id/scrollContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/bottomNavigation"
+        android:layout_below="@id/groupNameText"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:gravity="center_horizontal">
+
+            <TextView
+                android:id="@+id/groupDescText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:layout_marginBottom="38dp"
+                android:text="Group Description: This group is for AI enthusiasts."
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textColor="#444444" />
+
+            <TextView
+                android:id="@+id/createdDateText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Created on: 01-Aug-2025"
+                android:textColor="#616161"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/noOfStudentsText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="No. of Students: 0"
+                android:textColor="#616161"
+                android:textSize="16sp"
+                android:layout_marginBottom="16dp" />
+
+
+
+            <Button
+                android:id="@+id/assignTaskBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Assign Task"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#673AB7"
+                android:textColor="@android:color/white"
+                android:fontFamily="sans-serif-medium" />
+
+            <Button
+                android:id="@+id/viewTasksBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="View Tasks"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#673AB7"
+                android:textColor="@android:color/white"
+                android:fontFamily="sans-serif-medium" />
+            <Button
+                android:id="@+id/viewSubmittedTasksBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="View Submitted Tasks"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#673AB7"
+                android:textColor="@android:color/white"
+                android:fontFamily="sans-serif-medium" />
+            <Button
+                android:id="@+id/manageResourcesBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Manage Resources"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#673AB7"
+                android:textColor="@android:color/white"
+                android:fontFamily="sans-serif-medium" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Fragment Container (for Members, Chat, Notifications) -->
+    <FrameLayout
+        android:id="@+id/fragmentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/bottomNavigation"
+        android:layout_below="@id/groupNameText"
+        android:visibility="gone" />
+
+    <!-- Bottom Navigation -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="#FFFFFF"
+        app:itemIconTint="@color/black"
+        app:itemTextColor="@color/black"
+        app:menu="@menu/staff_bottom_nav" />
+
+</RelativeLayout>

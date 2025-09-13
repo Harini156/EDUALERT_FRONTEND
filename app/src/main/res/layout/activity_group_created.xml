@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center"
+    android:background="@drawable/adminbg">
+
+    <TextView
+        android:id="@+id/tvGroupCreated"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Group Created Successfully!"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="#000000"
+        android:layout_marginBottom="20dp" />
+
+    <TextView
+        android:id="@+id/tvGroupCodeLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Your private group code:"
+        android:textSize="16sp"
+        android:textColor="#555555"
+        android:layout_marginBottom="10dp" />
+
+    <TextView
+        android:id="@+id/tvGroupCode"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ABC123"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#3F51B5"
+        android:layout_marginBottom="20dp" />
+
+    <Button
+        android:id="@+id/btnCopyCode"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Copy Code"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/btnShareCode"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Share Code"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/btnGoToDashboard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Go to Group Dashboard" />
+</LinearLayout>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="12dp"
+    android:background="@drawable/input_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginVertical="6dp"
+        android:elevation="4dp">
+
+        <!-- Message Title -->
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Message Title"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:textColor="#000"/>
+
+        <!-- Message Content -->
+        <TextView
+            android:id="@+id/tvDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Message content goes here..."
+            android:textSize="14sp"
+            android:textColor="#333"
+            android:layout_marginTop="4dp"/>
+
+        <!-- Recipient Type -->
+        <TextView
+            android:id="@+id/tvRecipientType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Recipient Type"
+            android:textSize="14sp"
+            android:textColor="#555"
+            android:layout_marginTop="4dp"/>
+
+        <!-- Department -->
+        <TextView
+            android:id="@+id/tvDepartment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Department"
+            android:textSize="14sp"
+            android:textColor="#555"
+            android:layout_marginTop="2dp"/>
+
+        <!-- Staff Type -->
+        <TextView
+            android:id="@+id/tvStaffType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Staff Type"
+            android:textSize="14sp"
+            android:textColor="#555"
+            android:layout_marginTop="2dp"/>
+
+        <!-- Designation -->
+        <TextView
+            android:id="@+id/tvDesignation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Designation"
+            android:textSize="14sp"
+            android:textColor="#555"
+            android:layout_marginTop="2dp"/>
+
+        <!-- Year -->
+        <TextView
+            android:id="@+id/tvYear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Year"
+            android:textSize="14sp"
+            android:textColor="#555"
+            android:layout_marginTop="2dp"/>
+
+        <!-- Stay Type -->
+        <TextView
+            android:id="@+id/tvStayType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Stay Type"
+            android:textSize="14sp"
+            android:textColor="#555"
+            android:layout_marginTop="2dp"/>
+
+        <!-- Gender -->
+        <TextView
+            android:id="@+id/tvGender"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Gender"
+            android:textSize="14sp"
+            android:textColor="#555"
+            android:layout_marginTop="2dp"/>
+
+        <!-- CGPA -->
+        <TextView
+            android:id="@+id/tvCgpa"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="CGPA"
+            android:textSize="14sp"
+            android:textColor="#555"
+            android:layout_marginTop="2dp"/>
+
+        <!-- Backlogs -->
+        <TextView
+            android:id="@+id/tvBacklogs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Backlogs"
+            android:textSize="14sp"
+            android:textColor="#555"
+            android:layout_marginTop="2dp"/>
+
+        <!-- Attachment + Created At -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="6dp">
+
+            <TextView
+                android:id="@+id/tvAttachment"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="📎 Attachment"
+                android:textColor="#555"
+                android:textSize="14sp"
+                android:visibility="gone"/>
+
+            <TextView
+                android:id="@+id/tvCreatedAt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2025-09-10 17:04"
+                android:textSize="12sp"
+                android:textColor="#888"/>
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
