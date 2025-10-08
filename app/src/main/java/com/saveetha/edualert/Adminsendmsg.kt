@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,7 +17,6 @@ import okhttp3.RequestBody
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import android.util.Log
 
 class AdminSendMsg : Fragment() {
 
@@ -31,6 +31,8 @@ class AdminSendMsg : Fragment() {
 
     private var selectedFileUri: Uri? = null
     private var selectedOptions: ArrayList<String>? = null
+    private var mainSendOption: String = "everyone"
+    private var selectedRecipientInsideEveryone: String = "both"
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -38,7 +40,7 @@ class AdminSendMsg : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_adminsendmsg, container, false)
 
-        // Views
+        // Initialize views
         tvRecipient = view.findViewById(R.id.tvRecipient)
         etMessageTitle = view.findViewById(R.id.etMessageTitle)
         etMessageContent = view.findViewById(R.id.etMessageContent)
@@ -48,7 +50,6 @@ class AdminSendMsg : Fragment() {
         tvFileName = view.findViewById(R.id.tvFileName)
         ivRemoveFile = view.findViewById(R.id.ivRemoveFile)
 
-        // Filters
         val etDepartment: EditText = view.findViewById(R.id.etDepartment)
         val spinnerStaffType: Spinner = view.findViewById(R.id.spinnerStaffType)
         val spinnerDesignation: Spinner = view.findViewById(R.id.spinnerDesignation)
@@ -63,28 +64,33 @@ class AdminSendMsg : Fragment() {
             spinnerCgpa, spinnerBacklogs, spinnerStaffType, spinnerDesignation
         )
 
-        // Selected options
+        // Get selected filters and main option
         selectedOptions = arguments?.getStringArrayList("selectedOptions")
+        mainSendOption = arguments?.getString("mainSendOption") ?: "everyone"
+        if (mainSendOption == "everyone") {
+            selectedRecipientInsideEveryone =
+                arguments?.getString("selectedRecipientInsideEveryone") ?: "both"
+        }
 
-        selectedOptions?.forEach { option ->
-            when (option) {
-                "Department" -> etDepartment.visibility = View.VISIBLE
-                "Year" -> spinnerYear.visibility = View.VISIBLE
-                "CGPA" -> spinnerCgpa.visibility = View.VISIBLE
-                "Backlogs" -> spinnerBacklogs.visibility = View.VISIBLE
-                "Stay Type" -> spinnerStayType.visibility = View.VISIBLE
-                "Gender" -> spinnerGender.visibility = View.VISIBLE
-                "Staff Type" -> spinnerStaffType.visibility = View.VISIBLE
-                "Designation" -> spinnerDesignation.visibility = View.VISIBLE
+        // Set "To:" text
+        tvRecipient.text = when (mainSendOption) {
+            "students" -> "To: Students"
+            "staff" -> "To: Staff"
+            "everyone" -> when (selectedRecipientInsideEveryone) {
+                "student" -> "To: All Students"
+                "staff" -> "To: All Staff"
+                else -> "To: Everyone"
             }
+            else -> "To: Everyone"
         }
 
-        // Recipient display
-        tvRecipient.text = when {
-            selectedOptions.isNullOrEmpty() -> "To: Everyone"
-            selectedOptions!!.any { it == "Staff Type" || it == "Designation" } -> "To: Staff"
-            else -> "To: Students"
-        }
+        // Show only selected filters
+        updateFilterVisibility(
+            selectedOptions,
+            spinnerYear, spinnerStayType, spinnerGender,
+            spinnerCgpa, spinnerBacklogs, spinnerStaffType,
+            spinnerDesignation, etDepartment
+        )
 
         // Attachment picker
         tvAddAttachment.setOnClickListener {
@@ -93,14 +99,12 @@ class AdminSendMsg : Fragment() {
             startActivityForResult(Intent.createChooser(intent, "Select Attachment"), 1001)
         }
 
-        // Remove file
         ivRemoveFile.setOnClickListener {
             selectedFileUri = null
             layoutFileContainer.visibility = View.GONE
             tvAddAttachment.text = " Add Attachment"
         }
 
-        // Send button
         btnSendMessage.setOnClickListener {
             val title = etMessageTitle.text.toString().trim()
             val content = etMessageContent.text.toString().trim()
@@ -110,37 +114,45 @@ class AdminSendMsg : Fragment() {
                 return@setOnClickListener
             }
 
-            fun createPart(value: String?): RequestBody? =
+            fun createPart(value: String?) =
                 value?.takeIf { it.isNotEmpty() }?.let { RequestBody.create(MultipartBody.FORM, it) }
 
             val titlePart = createPart(title)!!
             val contentPart = createPart(content)!!
             val recipientTypePart = createPart(
-                when {
-                    selectedOptions.isNullOrEmpty() -> "Both"
-                    selectedOptions!!.any { it == "Staff Type" || it == "Designation" } -> "Staff"
-                    else -> "Students"
+                when (mainSendOption) {
+                    "students" -> "student"
+                    "staff" -> "staff"
+                    "everyone" -> selectedRecipientInsideEveryone
+                    else -> "both"
                 }
             )!!
 
-            // Optional filters
-            val departmentPart = createPart(etDepartment.text.toString())
-            val staffTypePart = if (spinnerStaffType.visibility == View.VISIBLE) createPart(spinnerStaffType.selectedItem.toString()) else null
-            val designationPart = if (spinnerDesignation.visibility == View.VISIBLE) createPart(spinnerDesignation.selectedItem.toString()) else null
-            val yearPart = if (spinnerYear.visibility == View.VISIBLE) createPart(spinnerYear.selectedItem.toString()) else null
-            val stayTypePart = if (spinnerStayType.visibility == View.VISIBLE) createPart(spinnerStayType.selectedItem.toString()) else null
-            val genderPart = if (spinnerGender.visibility == View.VISIBLE) createPart(spinnerGender.selectedItem.toString()) else null
-            val cgpaPart = if (spinnerCgpa.visibility == View.VISIBLE) createPart(spinnerCgpa.selectedItem.toString()) else null
-            val backlogsPart = if (spinnerBacklogs.visibility == View.VISIBLE) createPart(spinnerBacklogs.selectedItem.toString()) else null
+            // Optional filters (only if visible)
+            val departmentPart =
+                if (etDepartment.visibility == View.VISIBLE) createPart(etDepartment.text.toString()) else null
+            val staffTypePart =
+                if (spinnerStaffType.visibility == View.VISIBLE) createPart(spinnerStaffType.selectedItem.toString()) else null
+            val designationPart =
+                if (spinnerDesignation.visibility == View.VISIBLE) createPart(spinnerDesignation.selectedItem.toString()) else null
+            val yearPart =
+                if (spinnerYear.visibility == View.VISIBLE) createPart(spinnerYear.selectedItem.toString()) else null
+            val stayTypePart =
+                if (spinnerStayType.visibility == View.VISIBLE) createPart(spinnerStayType.selectedItem.toString()) else null
+            val genderPart =
+                if (spinnerGender.visibility == View.VISIBLE) createPart(spinnerGender.selectedItem.toString()) else null
+            val cgpaPart =
+                if (spinnerCgpa.visibility == View.VISIBLE) createPart(spinnerCgpa.selectedItem.toString()) else null
+            val backlogsPart =
+                if (spinnerBacklogs.visibility == View.VISIBLE) createPart(spinnerBacklogs.selectedItem.toString()) else null
 
             // Attachment
             var filePart: MultipartBody.Part? = null
             selectedFileUri?.let { uri ->
                 val inputStream = requireContext().contentResolver.openInputStream(uri)
-                val fileBytes = inputStream?.readBytes()
+                val bytes = inputStream?.readBytes()
                 inputStream?.close()
-
-                fileBytes?.let {
+                bytes?.let {
                     val mimeType = requireContext().contentResolver.getType(uri) ?: "application/octet-stream"
                     val requestFile = RequestBody.create(MediaType.parse(mimeType), it)
                     val fileName = uri.lastPathSegment ?: "attachment"
@@ -161,12 +173,11 @@ class AdminSendMsg : Fragment() {
                         requireActivity().supportFragmentManager.popBackStack()
                     } else {
                         Log.d("API_ERROR", "Error: ${response.errorBody()?.string()}")
-                        Toast.makeText(requireContext(), "Error: ${response.errorBody()?.string()}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), "Error sending message", Toast.LENGTH_LONG).show()
                     }
                 }
 
                 override fun onFailure(call: Call<MessageResponse>, t: Throwable) {
-                    Log.d("API_ERROR", "Error: ${t.message}")
                     Toast.makeText(requireContext(), "Failed: ${t.message}", Toast.LENGTH_LONG).show()
                 }
             })
@@ -180,20 +191,15 @@ class AdminSendMsg : Fragment() {
         if (requestCode == 1001 && resultCode == Activity.RESULT_OK) {
             selectedFileUri = data?.data
             tvAddAttachment.text = "Attachment Added"
-
-            // Extract filename
             val fileName = selectedFileUri?.let { uri ->
                 var result: String? = null
                 val cursor = requireContext().contentResolver.query(uri, null, null, null, null)
                 cursor?.use {
                     val nameIndex = it.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-                    if (it.moveToFirst()) {
-                        result = it.getString(nameIndex)
-                    }
+                    if (it.moveToFirst()) result = it.getString(nameIndex)
                 }
                 result ?: uri.lastPathSegment
             }
-
             if (!fileName.isNullOrEmpty()) {
                 layoutFileContainer.visibility = View.VISIBLE
                 tvFileName.text = "📎 $fileName"
@@ -201,7 +207,44 @@ class AdminSendMsg : Fragment() {
         }
     }
 
-    // Setup dropdowns
+    private fun updateFilterVisibility(
+        selectedOptions: ArrayList<String>?,
+        spinnerYear: Spinner,
+        spinnerStayType: Spinner,
+        spinnerGender: Spinner,
+        spinnerCgpa: Spinner,
+        spinnerBacklogs: Spinner,
+        spinnerStaffType: Spinner,
+        spinnerDesignation: Spinner,
+        etDepartment: EditText
+    ) {
+        if (selectedOptions == null) return
+
+        // Hide all first
+        spinnerYear.visibility = View.GONE
+        spinnerStayType.visibility = View.GONE
+        spinnerGender.visibility = View.GONE
+        spinnerCgpa.visibility = View.GONE
+        spinnerBacklogs.visibility = View.GONE
+        spinnerStaffType.visibility = View.GONE
+        spinnerDesignation.visibility = View.GONE
+        etDepartment.visibility = View.GONE
+
+        // Show only selected
+        selectedOptions.forEach { option ->
+            when (option) {
+                "Year" -> spinnerYear.visibility = View.VISIBLE
+                "Stay Type" -> spinnerStayType.visibility = View.VISIBLE
+                "Gender" -> spinnerGender.visibility = View.VISIBLE
+                "CGPA" -> spinnerCgpa.visibility = View.VISIBLE
+                "Backlogs" -> spinnerBacklogs.visibility = View.VISIBLE
+                "Staff Type" -> spinnerStaffType.visibility = View.VISIBLE
+                "Designation" -> spinnerDesignation.visibility = View.VISIBLE
+                "Department" -> etDepartment.visibility = View.VISIBLE
+            }
+        }
+    }
+
     private fun setupSpinners(
         spinnerYear: Spinner,
         spinnerStayType: Spinner,

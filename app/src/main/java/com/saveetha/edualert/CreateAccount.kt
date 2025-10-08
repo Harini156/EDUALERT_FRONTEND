@@ -50,7 +50,7 @@ class CreateAccount : AppCompatActivity() {
         togglePassword = findViewById(R.id.togglePassword)
         toggleConfirmPassword = findViewById(R.id.toggleConfirmPassword)
 
-        // Add tabs
+        // Tabs: Student, Staff, Admin
         roleTabLayout.addTab(roleTabLayout.newTab().setText("Student"))
         roleTabLayout.addTab(roleTabLayout.newTab().setText("Staff"))
         roleTabLayout.addTab(roleTabLayout.newTab().setText("Admin"))
@@ -75,7 +75,7 @@ class CreateAccount : AppCompatActivity() {
             cpasswordField.setSelection(cpasswordField.text.length)
         }
 
-        // Update layouts on tab select
+        // Update layouts on tab selection
         roleTabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
                 val selectedRole = tab?.text.toString().lowercase()
@@ -86,12 +86,11 @@ class CreateAccount : AppCompatActivity() {
             override fun onTabReselected(tab: TabLayout.Tab?) {}
         })
 
-        // Create account click
+        // Create account button
         createButton.setOnClickListener { registerUser() }
     }
 
     private fun registerUser() {
-        // Get current selected tab at click time
         val currentTab = roleTabLayout.getTabAt(roleTabLayout.selectedTabPosition)
         val userType = currentTab?.text.toString().lowercase()
 
@@ -116,10 +115,7 @@ class CreateAccount : AppCompatActivity() {
             Toast.makeText(this, "Department and Year required for students", Toast.LENGTH_SHORT).show()
             return
         }
-        if (userType == "staff" && departmentStaff.isEmpty()) {
-            Toast.makeText(this, "Department required for staff", Toast.LENGTH_SHORT).show()
-            return
-        }
+        // Staff department is now optional for non-teaching staff → no check
 
         val progressDialog = ProgressDialog(this)
         progressDialog.setMessage("Creating account...")
@@ -142,10 +138,12 @@ class CreateAccount : AppCompatActivity() {
                 val result = response.body()
                 if (response.isSuccessful && result?.status == "success") {
                     Toast.makeText(this@CreateAccount, "Account created successfully", Toast.LENGTH_SHORT).show()
-                    clearFields()
+
+                    // Directly go to Details page
                     val intent = Intent(this@CreateAccount, Details::class.java)
-                    intent.putExtra("userType", userType) // Correct userType
+                    intent.putExtra("userType", userType)
                     intent.putExtra("userId", result.user_id)
+                    intent.putExtra("isEdit", false)
                     startActivity(intent)
                     finish()
                 } else {
@@ -158,18 +156,5 @@ class CreateAccount : AppCompatActivity() {
                 Toast.makeText(this@CreateAccount, "Failed: ${t.message}", Toast.LENGTH_SHORT).show()
             }
         })
-    }
-
-    private fun clearFields() {
-        nameField.text.clear()
-        emailField.text.clear()
-        passwordField.text.clear()
-        cpasswordField.text.clear()
-        departmentFieldStudent.text.clear()
-        yearField.text.clear()
-        departmentFieldStaff.text.clear()
-        roleTabLayout.getTabAt(0)?.select()
-        studentExtraLayout.visibility = View.VISIBLE
-        staffExtraLayout.visibility = View.GONE
     }
 }

@@ -9,12 +9,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.android.volley.Request
-import com.android.volley.toolbox.StringRequest
-import com.android.volley.toolbox.Volley
-import com.google.android.material.tabs.TabLayout
 import com.google.android.material.button.MaterialButton
-import org.json.JSONObject
+import com.google.android.material.tabs.TabLayout
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -22,7 +18,7 @@ import retrofit2.Response
 class Login : AppCompatActivity() {
 
     private var isPasswordVisible = false
-    private var selectedRole = "Student"  // default role
+    private var selectedRole = "Student"  // default role set to Student
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,6 +37,7 @@ class Login : AppCompatActivity() {
             Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show()
         }
 
+        // 🔹 Student + Staff + Admin Tabs
         tabLayout.addTab(tabLayout.newTab().setText("Student"))
         tabLayout.addTab(tabLayout.newTab().setText("Staff"))
         tabLayout.addTab(tabLayout.newTab().setText("Admin"))
@@ -60,6 +57,7 @@ class Login : AppCompatActivity() {
             override fun onTabReselected(tab: TabLayout.Tab) {}
         })
 
+        // Toggle password visibility
         togglePassword.setOnClickListener {
             isPasswordVisible = !isPasswordVisible
             passwordField.inputType = if (isPasswordVisible)
@@ -77,6 +75,7 @@ class Login : AppCompatActivity() {
             startActivity(Intent(this, ResetPasswordActivity::class.java))
         }
 
+        // 🔹 Login button
         loginButton.setOnClickListener {
             val email = emailField.text.toString().trim()
             val password = passwordField.text.toString().trim()
@@ -93,108 +92,158 @@ class Login : AppCompatActivity() {
             progressDialog.show()
             loginButton.isEnabled = false
 
-            val url = "https://7nthnfkb-80.inc1.devtunnels.ms/edualert/api/login.php"
-            val requestQueue = Volley.newRequestQueue(this)
+            ApiClient.instance.loginUser(email, password, role)
+                .enqueue(object : Callback<LoginResponse> {
+                    override fun onResponse(
+                        call: Call<LoginResponse>,
+                        response: Response<LoginResponse>
+                    ) {
+                        progressDialog.dismiss()
+                        loginButton.isEnabled = true
 
-            val stringRequest = object : StringRequest(
-                Request.Method.POST, url,
-                { response ->
-                    progressDialog.dismiss()
-                    loginButton.isEnabled = true
-                    try {
-                        val json = JSONObject(response)
-                        val status = json.getString("status")
-                        if (status == "success") {
-                            val user = json.getJSONObject("user")
-                            val userType = user.getString("user_type").lowercase()
-                            val userId = user.getString("user_id")
+                        if (response.isSuccessful && response.body() != null) {
+                            val body = response.body()!!
+                            if (body.status == "success") {
+                                val user = body.user
+                                val userType = user.user_type.lowercase()
+                                val userId = user.user_id
 
-                            val sharedPref = getSharedPreferences("EduAlertPrefs", MODE_PRIVATE)
-                            with(sharedPref.edit()) {
-                                putString("USER_ID", userId)
-                                putString("EMAIL", user.getString("email"))
-                                putString("NAME", user.getString("name"))
-                                apply()
-                            }
+                                // Save session for ALL roles
+                                val sharedPref = getSharedPreferences("EduAlertPrefs", MODE_PRIVATE)
+                                with(sharedPref.edit()) {
+                                    putString("USER_ID", userId)
+                                    putString("EMAIL", user.email)
+                                    putString("NAME", user.name)
+                                    apply()
+                                }
 
-                            when (userType) {
-                                "admin" -> {
-                                    startActivity(Intent(this, AdminNavActivity::class.java))
-                                    finish()
+                                // 🔹 Open dashboard immediately
+                                when (userType) {
+                                    "admin" -> {
+                                        startActivity(Intent(this@Login, AdminNavActivity::class.java))
+                                        finish()
+                                    }
+                                    "staff" -> {
+                                        fetchStaffDetails(userId, progressDialog)
+                                    }
+                                    "student" -> {
+                                        fetchStudentDetails(userId, progressDialog)
+                                    }
+                                    else -> {
+                                        Toast.makeText(this@Login, "Unknown role: $userType", Toast.LENGTH_SHORT).show()
+                                    }
                                 }
-                                "staff" -> {
-                                    // 🔹 Fetch staff details before navigation
-                                    fetchStaffDetails(userId, progressDialog)
-                                }
-                                else -> {
-                                    Toast.makeText(this, "Unknown user type", Toast.LENGTH_SHORT).show()
-                                }
+                            } else {
+                                Toast.makeText(this@Login, body.message, Toast.LENGTH_SHORT).show()
                             }
                         } else {
-                            val message = json.getString("message")
-                            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@Login, "Login failed. Try again.", Toast.LENGTH_SHORT).show()
                         }
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                        Toast.makeText(this, "Error parsing response", Toast.LENGTH_SHORT).show()
                     }
-                },
-                { error ->
-                    progressDialog.dismiss()
-                    loginButton.isEnabled = true
-                    error.printStackTrace()
-                    Toast.makeText(this, "Network error: ${error.message}", Toast.LENGTH_SHORT).show()
-                }
-            ) {
-                override fun getParams(): MutableMap<String, String> {
-                    return mutableMapOf(
-                        "email" to email,
-                        "password" to password,
-                        "role" to role
-                    )
-                }
-            }
 
-            requestQueue.add(stringRequest)
+                    override fun onFailure(call: Call<LoginResponse>, t: Throwable) {
+                        progressDialog.dismiss()
+                        loginButton.isEnabled = true
+                        Toast.makeText(this@Login, "Network error: ${t.message}", Toast.LENGTH_SHORT).show()
+                    }
+                })
         }
     }
 
+    // ------------------------
+    // Staff Details
+    // ------------------------
     private fun fetchStaffDetails(userId: String, progressDialog: ProgressDialog) {
-        progressDialog.setMessage("Fetching staff details...")
+        ApiClient.instance.getStaffDetails(userId)
+            .enqueue(object : Callback<StaffDetailsResponse> {
+                override fun onResponse(
+                    call: Call<StaffDetailsResponse>,
+                    response: Response<StaffDetailsResponse>
+                ) {
+                    progressDialog.dismiss()
+                    if (response.isSuccessful && response.body() != null) {
+                        val staff = response.body()!!.data
+                        if (staff != null) {
+                            val designation = staff.designation?.lowercase() ?: ""
+                            val staffType = staff.staff_type.lowercase()
 
-        val apiService = ApiClient.instance
+                            val sharedPref = getSharedPreferences("EduAlertPrefs", MODE_PRIVATE)
+                            with(sharedPref.edit()) {
+                                putString("USER_DEPT", staff.department) // ✅ department saved here
+                                putString("DESIGNATION", staff.designation)
+                                putString("STAFF_TYPE", staff.staff_type)
+                                apply()
+                            }
 
-        apiService.getStaffDetails(userId).enqueue(object : Callback<StaffDetailsResponse> {
-            override fun onResponse(
-                call: Call<StaffDetailsResponse>,
-                response: Response<StaffDetailsResponse>
-            ) {
-                progressDialog.dismiss()
-                if (response.isSuccessful && response.body() != null) {
-                    val staff = response.body()!!.data   // ✅ nested object
 
-                    if (staff != null) {
-                        val designation = staff.designation?.lowercase() ?: ""
-                        val staffType = staff.staff_type.lowercase()
-
-                        val intent = Intent(this@Login, StaffNavActivity::class.java)
-                        intent.putExtra("designation", designation)
-                        intent.putExtra("staff_type", staffType)
-                        startActivity(intent)
-                        finish()
+                            val intent = Intent(this@Login, StaffNavActivity::class.java)
+                            intent.putExtra("designation", designation)
+                            intent.putExtra("staff_type", staffType)
+                            startActivity(intent)
+                            finish()
+                        } else {
+                            Toast.makeText(this@Login, "No staff data found", Toast.LENGTH_SHORT).show()
+                        }
                     } else {
-                        Toast.makeText(this@Login, "No staff data found", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@Login, "Failed to fetch staff details", Toast.LENGTH_SHORT).show()
                     }
-                } else {
-                    Toast.makeText(this@Login, "Failed to fetch staff details", Toast.LENGTH_SHORT).show()
                 }
-            }
 
-            override fun onFailure(call: Call<StaffDetailsResponse>, t: Throwable) {
-                progressDialog.dismiss()
-                Toast.makeText(this@Login, "Error: ${t.message}", Toast.LENGTH_SHORT).show()
-            }
-        })
+                override fun onFailure(call: Call<StaffDetailsResponse>, t: Throwable) {
+                    progressDialog.dismiss()
+                    Toast.makeText(this@Login, "Error: ${t.message}", Toast.LENGTH_SHORT).show()
+                }
+            })
     }
 
+    // ------------------------
+    // Student Details
+    // ------------------------
+    private fun fetchStudentDetails(userId: String, progressDialog: ProgressDialog) {
+        ApiClient.instance.getStudentDetails(userId)
+            .enqueue(object : Callback<StudentDetailsResponse> {
+                override fun onResponse(
+                    call: Call<StudentDetailsResponse>,
+                    response: Response<StudentDetailsResponse>
+                ) {
+                    progressDialog.dismiss()
+                    if (response.isSuccessful && response.body() != null) {
+                        val student = response.body()!!.data
+                        if (student != null) {
+                            // Save student-specific details in SharedPreferences
+                            val sharedPref = getSharedPreferences("EduAlertPrefs", MODE_PRIVATE)
+                            with(sharedPref.edit()) {
+                                putString("DEPARTMENT", student.department)
+                                putString("YEAR", student.year)
+                                putString("GENDER", student.gender)
+                                putString("CGPA", student.cgpa)
+                                putString("STAY_TYPE", student.stay_type)
+                                putString("DOB", student.dob)
+                                putString("BLOOD_GROUP", student.blood_group)
+                                putString("PHONE", student.phone)
+                                putString("ADDRESS", student.address)
+                                putString("BACKLOGS", student.backlogs)
+                                apply()
+                            }
+
+                            val intent = Intent(this@Login, StudentNavActivity::class.java)
+                            intent.putExtra("user_id", student.user_id)
+                            intent.putExtra("department", student.department)
+                            intent.putExtra("year", student.year)
+                            startActivity(intent)
+                            finish()
+                        } else {
+                            Toast.makeText(this@Login, "No student data found", Toast.LENGTH_SHORT).show()
+                        }
+                    } else {
+                        Toast.makeText(this@Login, "Failed to fetch student details", Toast.LENGTH_SHORT).show()
+                    }
+                }
+
+                override fun onFailure(call: Call<StudentDetailsResponse>, t: Throwable) {
+                    progressDialog.dismiss()
+                    Toast.makeText(this@Login, "Error: ${t.message}", Toast.LENGTH_SHORT).show()
+                }
+            })
+    }
 }

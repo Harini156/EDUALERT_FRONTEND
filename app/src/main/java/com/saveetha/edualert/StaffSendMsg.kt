@@ -1,6 +1,8 @@
 package com.saveetha.edualert
 
 import android.app.Activity
+import android.app.ProgressDialog
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -22,7 +24,7 @@ class StaffSendMsg : Fragment() {
 
     private lateinit var tvRecipient: TextView
     private lateinit var tvFormTitle: TextView
-    private lateinit var etDepartment: EditText
+    private lateinit var tvDepartment: TextView
     private lateinit var etMessageTitle: EditText
     private lateinit var etMessageContent: EditText
     private lateinit var btnSendMessage: MaterialButton
@@ -37,21 +39,27 @@ class StaffSendMsg : Fragment() {
     private lateinit var cbYear2: CheckBox
     private lateinit var cbYear3: CheckBox
     private lateinit var cbYear4: CheckBox
+    private lateinit var layoutYearSelection: LinearLayout
 
     // Designation checkboxes
     private lateinit var cbProfessor: CheckBox
     private lateinit var cbAsstProfessor: CheckBox
     private lateinit var cbResearch: CheckBox
-
-    private lateinit var layoutYearSelection: LinearLayout
     private lateinit var layoutDesignationSelection: LinearLayout
 
     private var selectedFileUri: Uri? = null
     private var recipientType: String? = null // "student" or "staff"
+    private var senderId: String? = null // will fetch from SharedPreferences
+    private var hodDept: String? = null // fetched department of HOD
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        recipientType = arguments?.getString("recipientType") // passed from previous fragment
+        recipientType = arguments?.getString("recipientType")
+
+        // Fetch logged-in user ID from SharedPreferences and department
+        val sharedPref = requireContext().getSharedPreferences("EduAlertPrefs", Context.MODE_PRIVATE)
+        senderId = sharedPref.getString("USER_ID", null)
+        hodDept = sharedPref.getString("DEPARTMENT", null) // ✅ corrected key
     }
 
     override fun onCreateView(
@@ -64,7 +72,7 @@ class StaffSendMsg : Fragment() {
         // Initialize views
         tvRecipient = view.findViewById(R.id.tvRecipient)
         tvFormTitle = view.findViewById(R.id.tvFormTitle)
-        etDepartment = view.findViewById(R.id.etDepartment)
+        tvDepartment = view.findViewById(R.id.tvDepartment)
         etMessageTitle = view.findViewById(R.id.etMessageTitle)
         etMessageContent = view.findViewById(R.id.etMessageContent)
         btnSendMessage = view.findViewById(R.id.btnSendMessage)
@@ -74,14 +82,14 @@ class StaffSendMsg : Fragment() {
         tvFileName = view.findViewById(R.id.tvFileName)
         ivRemoveFile = view.findViewById(R.id.ivRemoveFile)
 
-        // Year Checkboxes
+        // Year checkboxes
         cbYear1 = view.findViewById(R.id.cbYear1)
         cbYear2 = view.findViewById(R.id.cbYear2)
         cbYear3 = view.findViewById(R.id.cbYear3)
         cbYear4 = view.findViewById(R.id.cbYear4)
         layoutYearSelection = view.findViewById(R.id.layoutYearSelection)
 
-        // Designation Checkboxes
+        // Designation checkboxes
         cbProfessor = view.findViewById(R.id.cbProfessor)
         cbAsstProfessor = view.findViewById(R.id.cbAsstProfessor)
         cbResearch = view.findViewById(R.id.cbResearch)
@@ -92,12 +100,19 @@ class StaffSendMsg : Fragment() {
             layoutYearSelection.visibility = View.VISIBLE
             layoutDesignationSelection.visibility = View.GONE
             tvRecipient.text = "To: Students"
-            tvFormTitle.text = "Send Message to Students"
+            tvFormTitle.text = "Send Message to   Students"
         } else {
             layoutYearSelection.visibility = View.GONE
             layoutDesignationSelection.visibility = View.VISIBLE
             tvRecipient.text = "To: Staff"
-            tvFormTitle.text = "Send Message to Staff"
+            tvFormTitle.text = "Send Message to             Staff"
+        }
+
+        // Set department from HOD profile (SharedPreferences). If not found, show "-"
+        if (!hodDept.isNullOrEmpty()) {
+            tvDepartment.text = hodDept!!.uppercase()
+        } else {
+            tvDepartment.text = "-"
         }
 
         // Attachment picker
@@ -115,9 +130,7 @@ class StaffSendMsg : Fragment() {
         }
 
         // Send message
-        btnSendMessage.setOnClickListener {
-            sendMessage()
-        }
+        btnSendMessage.setOnClickListener { sendMessage() }
 
         return view
     }
@@ -125,14 +138,13 @@ class StaffSendMsg : Fragment() {
     private fun sendMessage() {
         val title = etMessageTitle.text.toString().trim()
         val content = etMessageContent.text.toString().trim()
-        val department = etDepartment.text.toString().trim()
+        val department = tvDepartment.text.toString().trim()
 
-        if (title.isEmpty() || content.isEmpty() || department.isEmpty()) {
-            Toast.makeText(requireContext(), "Please fill all fields", Toast.LENGTH_SHORT).show()
+        if (title.isEmpty() || content.isEmpty() || department.isEmpty() || senderId.isNullOrEmpty()) {
+            Toast.makeText(requireContext(), "All fields are required", Toast.LENGTH_SHORT).show()
             return
         }
 
-        // Collect multi-selected years/designations
         val yearSelected = mutableListOf<String>()
         if (recipientType == "student") {
             if (cbYear1.isChecked) yearSelected.add("1")
@@ -148,21 +160,17 @@ class StaffSendMsg : Fragment() {
             if (cbResearch.isChecked) designationSelected.add("Research Scholar")
         }
 
-        // Helper to create RequestBody safely
-        fun createPart(value: String?): RequestBody? =
-            value?.takeIf { it.isNotEmpty() }
-                ?.let { RequestBody.create(MultipartBody.FORM, it) }
+        fun createPart(value: String?) =
+            value?.takeIf { it.isNotEmpty() }?.let { RequestBody.create(MultipartBody.FORM, it) }
 
+        val senderPart = createPart(senderId)
         val titlePart = createPart(title)!!
         val contentPart = createPart(content)!!
-        val recipientTypePart = createPart(recipientType)!!  // ✅ send "student"/"staff" in lowercase
+        val recipientTypePart = createPart(recipientType)!!
         val departmentPart = createPart(department)
-        val yearPart = if (yearSelected.isNotEmpty())
-            createPart(yearSelected.joinToString(",")) else null
-        val designationPart = if (designationSelected.isNotEmpty())
-            createPart(designationSelected.joinToString(",")) else null
+        val yearPart = if (yearSelected.isNotEmpty()) createPart(yearSelected.joinToString(",")) else null
+        val designationPart = if (designationSelected.isNotEmpty()) createPart(designationSelected.joinToString(",")) else null
 
-        // Attachment part
         val filePart: MultipartBody.Part? = selectedFileUri?.let { uri ->
             val inputStream = requireContext().contentResolver.openInputStream(uri)
             val bytes = inputStream?.readBytes()
@@ -174,29 +182,36 @@ class StaffSendMsg : Fragment() {
             }
         }
 
-        try {
-            ApiClient.instance.sendMessages(
-                titlePart, contentPart, recipientTypePart,
-                departmentPart, yearPart, designationPart, filePart
-            ).enqueue(object : Callback<HodMessageResponse> {
-                override fun onResponse(call: Call<HodMessageResponse>, response: Response<HodMessageResponse>) {
-                    if (response.isSuccessful) {
-                        Toast.makeText(requireContext(), response.body()?.message ?: "Message Sent!", Toast.LENGTH_LONG).show()
-                        requireActivity().supportFragmentManager.popBackStack()
-                    } else {
-                        Log.e("API_ERROR", "Error: ${response.errorBody()?.string()}")
-                        Toast.makeText(requireContext(), "Error sending message", Toast.LENGTH_LONG).show()
-                    }
-                }
+        val progressDialog = ProgressDialog(requireContext())
+        progressDialog.setMessage("Sending message...")
+        progressDialog.setCancelable(false)
+        progressDialog.show()
+        btnSendMessage.isEnabled = false
 
-                override fun onFailure(call: Call<HodMessageResponse>, t: Throwable) {
-                    Log.e("API_ERROR", "Error: ${t.message}")
-                    Toast.makeText(requireContext(), "Failed: ${t.message}", Toast.LENGTH_LONG).show()
+        ApiClient.instance.sendStaffMessage(
+            senderPart!!, titlePart, contentPart, recipientTypePart,
+            departmentPart, yearPart, designationPart, filePart
+        ).enqueue(object : Callback<HodMessageResponse> {
+            override fun onResponse(call: Call<HodMessageResponse>, response: Response<HodMessageResponse>) {
+                progressDialog.dismiss()
+                btnSendMessage.isEnabled = true
+
+                if (response.isSuccessful) {
+                    Toast.makeText(requireContext(), response.body()?.message ?: "Message Sent!", Toast.LENGTH_LONG).show()
+                    requireActivity().supportFragmentManager.popBackStack()
+                } else {
+                    Log.e("API_ERROR", "Error: ${response.errorBody()?.string()}")
+                    Toast.makeText(requireContext(), "Error sending message", Toast.LENGTH_LONG).show()
                 }
-            })
-        } catch (e: Exception) {
-            Toast.makeText(requireContext(), "Error: ${e.message}", Toast.LENGTH_LONG).show()
-        }
+            }
+
+            override fun onFailure(call: Call<HodMessageResponse>, t: Throwable) {
+                progressDialog.dismiss()
+                btnSendMessage.isEnabled = true
+                Log.e("API_ERROR", "Error: ${t.message}")
+                Toast.makeText(requireContext(), "Failed: ${t.message}", Toast.LENGTH_LONG).show()
+            }
+        })
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -210,9 +225,7 @@ class StaffSendMsg : Fragment() {
                 val cursor = requireContext().contentResolver.query(uri, null, null, null, null)
                 cursor?.use {
                     val nameIndex = it.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-                    if (it.moveToFirst()) {
-                        result = it.getString(nameIndex)
-                    }
+                    if (it.moveToFirst()) result = it.getString(nameIndex)
                 }
                 result ?: uri.lastPathSegment
             }

@@ -2,13 +2,17 @@ package com.saveetha.edualert
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.saveetha.edualert.ImageViewerActivity
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -66,8 +70,57 @@ class SentMessagesAdapter(
         updateField(holder.tvGender, msg.gender, "Gender:")
         updateField(holder.tvCgpa, msg.cgpa, "CGPA:")
         updateField(holder.tvBacklogs, msg.backlogs, "Backlogs:")
-        updateField(holder.tvAttachment, msg.attachment, "Attachment:")
         updateField(holder.tvCreatedAt, msg.created_at, "Created At:")
+
+        // ✅ Show and handle attachment with blue underlined link
+        if (!msg.attachment.isNullOrEmpty()) {
+            holder.tvAttachment.visibility = View.VISIBLE
+            holder.tvAttachment.text = "📎 View Attachment"
+            holder.tvAttachment.setTextColor(
+                ContextCompat.getColor(context, android.R.color.holo_blue_dark)
+            )
+            holder.tvAttachment.paint.isUnderlineText = true
+
+            holder.tvAttachment.setOnClickListener {
+                try {
+                    when {
+                        // Image → ImageViewer
+                        msg.attachment.endsWith(".jpg", true) ||
+                                msg.attachment.endsWith(".jpeg", true) ||
+                                msg.attachment.endsWith(".png", true) -> {
+                            val intent = Intent(context, ImageViewerActivity::class.java)
+                            intent.putExtra("IMAGE_URL", msg.attachment)
+                            context.startActivity(intent)
+                        }
+
+                        // PDF → Installed PDF apps
+                        msg.attachment.endsWith(".pdf", true) -> {
+                            val uri = Uri.parse(msg.attachment)
+                            viewSelectedFile(context, uri)
+                        }
+
+                        // Word → Chrome → Docs
+                        msg.attachment.endsWith(".doc", true) ||
+                                msg.attachment.endsWith(".docx", true) -> {
+                            openInChrome(context, msg.attachment)
+                        }
+
+                        // Excel → Chrome → Sheets
+                        msg.attachment.endsWith(".xls", true) ||
+                                msg.attachment.endsWith(".xlsx", true) -> {
+                            openInChrome(context, msg.attachment)
+                        }
+
+                        else -> openFileInBrowser(msg.attachment)
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(context, "Cannot open attachment", Toast.LENGTH_SHORT).show()
+                    e.printStackTrace()
+                }
+            }
+        } else {
+            holder.tvAttachment.visibility = View.GONE
+        }
 
         // Delete with confirmation
         holder.btnDelete.setOnClickListener {
@@ -85,17 +138,51 @@ class SentMessagesAdapter(
         }
     }
 
-    private fun deleteMessage(messageId: String, position: Int) {
-        // Convert safely to Long (to avoid Int overflow)
-        val idLong = messageId.toLongOrNull()
+    private fun viewSelectedFile(context: Context, uri: Uri) {
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/pdf")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        try {
+            context.startActivity(Intent.createChooser(intent, "Open with"))
+        } catch (e: Exception) {
+            Toast.makeText(context, "No app found to open PDF", Toast.LENGTH_SHORT).show()
+        }
+    }
 
+    private fun openInChrome(context: Context, url: String) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                setPackage("com.android.chrome")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            val fallbackIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            fallbackIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(fallbackIntent)
+        }
+    }
+
+    private fun openFileInBrowser(fileUrl: String) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(fileUrl))
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "No app found to open this file", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun deleteMessage(messageId: String, position: Int) {
+        val idLong = messageId.toLongOrNull()
         if (idLong == null) {
             Toast.makeText(context, "Invalid message ID", Toast.LENGTH_SHORT).show()
             return
         }
 
         ApiClient.instance.deleteMessage(idLong, "admin")
-
             .enqueue(object : Callback<DeleteMessageResponse> {
                 override fun onResponse(
                     call: Call<DeleteMessageResponse>,

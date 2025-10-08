@@ -1,296 +1,214 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/adminbg"
-    android:padding="16dp">
+    android:orientation="vertical">
 
-    <!-- Title -->
-    <TextView
-        android:id="@+id/settingsTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Settings"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:textColor="#1C1C3A"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="10dp" />
+    <!-- Top AppBar -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="#FFFFFF"
+        android:padding="10dp"
+        android:elevation="4dp">
 
-    <!-- Container for all settings items -->
+        <!-- Back Arrow -->
+        <ImageView
+            android:id="@+id/backButton"
+            android:layout_width="38dp"
+            android:layout_height="36dp"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:src="@drawable/ic_backarrow"
+            android:contentDescription="Back" />
+
+        <!-- Title -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Settings"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:layout_centerInParent="true"/>
+    </RelativeLayout>
+
+    <!-- Content -->
     <LinearLayout
-        android:id="@+id/settingsContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_below="@id/settingsTitle"
-        android:layout_marginTop="20dp">
-
-        <!-- My Profile -->
-        <LinearLayout
-            android:id="@+id/itemProfile"
-            android:layout_width="match_parent"
-            android:layout_height="65dp"
-            android:orientation="horizontal"
-            android:background="@drawable/rounded_card_bg"
-            android:gravity="center_vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:layout_marginBottom="10dp">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/sprofile"
-                android:contentDescription="My Profile" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="My Profile"
-                    android:textColor="#1A56D4"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="View and edit your profile"
-                    android:textColor="#777777"
-                    android:textSize="14sp" />
-            </LinearLayout>
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/rytarrow"
-                android:contentDescription="Next" />
-        </LinearLayout>
+        android:padding="20dp">
 
         <!-- Change Password -->
         <LinearLayout
-            android:id="@+id/itemPassword"
+            android:id="@+id/changePasswordLayout"
             android:layout_width="match_parent"
-            android:layout_height="65dp"
+            android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:background="@drawable/rounded_card_bg"
-            android:gravity="center_vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:layout_marginBottom="10dp">
+            android:padding="15dp"
+            android:background="@drawable/input_bg"
+            android:layout_marginBottom="12dp">
 
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/schngepass"
-                android:contentDescription="Change Password" />
+                android:contentDescription="Password Icon"
+                android:layout_gravity="center_vertical"/>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginStart="12dp">
+                android:paddingStart="15dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Change Password"
-                    android:textColor="#1A56D4"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:textColor="#000000"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Update your security credentials"
-                    android:textColor="#777777"
-                    android:textSize="14sp" />
+                    android:textSize="13sp"
+                    android:textColor="#666666"/>
             </LinearLayout>
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:src="@drawable/rytarrow"
-                android:contentDescription="Next" />
-        </LinearLayout>
-
-        <!-- Notification Preferences -->
-        <LinearLayout
-            android:id="@+id/itemNotification"
-            android:layout_width="match_parent"
-            android:layout_height="65dp"
-            android:orientation="horizontal"
-            android:background="@drawable/rounded_card_bg"
-            android:gravity="center_vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:layout_marginBottom="10dp">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/snoti"
-                android:contentDescription="Notification" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Notification Preferences"
-                    android:textColor="#1A56D4"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Manage notification settings"
-                    android:textColor="#777777"
-                    android:textSize="14sp" />
-            </LinearLayout>
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/rytarrow"
-                android:contentDescription="Next" />
+                android:contentDescription="Next"
+                android:layout_gravity="center_vertical"/>
         </LinearLayout>
 
         <!-- Help & Support -->
         <LinearLayout
-            android:id="@+id/itemHelp"
+            android:id="@+id/helpSupportLayout"
             android:layout_width="match_parent"
-            android:layout_height="65dp"
+            android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:background="@drawable/rounded_card_bg"
-            android:gravity="center_vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:layout_marginBottom="10dp">
+            android:padding="15dp"
+            android:background="@drawable/input_bg"
+            android:layout_marginBottom="12dp">
 
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/shelp"
-                android:contentDescription="Help" />
+                android:contentDescription="Help Icon"
+                android:layout_gravity="center_vertical"/>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginStart="12dp">
+                android:paddingStart="15dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Help &amp; Support"
-                    android:textColor="#1A56D4"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:textColor="#000000"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Get assistance and support"
-                    android:textColor="#777777"
-                    android:textSize="14sp" />
+                    android:textSize="13sp"
+                    android:textColor="#666666"/>
             </LinearLayout>
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:src="@drawable/rytarrow"
-                android:contentDescription="Next" />
+                android:contentDescription="Next"
+                android:layout_gravity="center_vertical"/>
         </LinearLayout>
 
         <!-- Terms & Conditions -->
         <LinearLayout
-            android:id="@+id/itemTerms"
+            android:id="@+id/termsLayout"
             android:layout_width="match_parent"
-            android:layout_height="65dp"
+            android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:background="@drawable/rounded_card_bg"
-            android:gravity="center_vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:layout_marginBottom="10dp">
+            android:padding="15dp"
+            android:background="@drawable/input_bg"
+            android:layout_marginBottom="12dp">
 
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/sterms"
-                android:contentDescription="Terms" />
+                android:contentDescription="Terms Icon"
+                android:layout_gravity="center_vertical"/>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginStart="12dp">
+                android:paddingStart="15dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Terms &amp; Conditions"
-                    android:textColor="#1A56D4"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:textColor="#000000"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="View legal information"
-                    android:textColor="#777777"
-                    android:textSize="14sp" />
+                    android:textSize="13sp"
+                    android:textColor="#666666"/>
             </LinearLayout>
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:src="@drawable/rytarrow"
-                android:contentDescription="Next" />
+                android:contentDescription="Next"
+                android:layout_gravity="center_vertical"/>
         </LinearLayout>
 
         <!-- Logout -->
         <LinearLayout
-            android:id="@+id/itemLogout"
+            android:id="@+id/logoutLayout"
             android:layout_width="match_parent"
-            android:layout_height="65dp"
+            android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:background="@drawable/rounded_card_bg"
-            android:gravity="center_vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
+            android:padding="15dp"
+            android:background="@drawable/input_bg">
 
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/logout"
-                android:contentDescription="Logout" />
+                android:contentDescription="Logout Icon"
+                android:layout_gravity="center_vertical"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:paddingStart="15dp"
                 android:text="Logout"
-                android:textColor="#E53935"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:layout_marginStart="12dp" />
+                android:textColor="#D73A31"/>
         </LinearLayout>
     </LinearLayout>
-</RelativeLayout>
+</LinearLayout>

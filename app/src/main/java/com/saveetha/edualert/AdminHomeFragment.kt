@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
 
@@ -19,7 +18,6 @@ class AdminHomeFragment : Fragment() {
         val studentCard = view.findViewById<LinearLayout>(R.id.messageStudentsCard)
         val staffCard = view.findViewById<LinearLayout>(R.id.messageStaffCard)
         val allCard = view.findViewById<LinearLayout>(R.id.messageAllCard)
-
 
         // Navigate to Student Message Fragment
         studentCard.setOnClickListener {
@@ -37,16 +35,13 @@ class AdminHomeFragment : Fragment() {
                 .commit()
         }
 
-        // Navigate to All Message Fragment
+        // Navigate to Everyone Message Fragment
         allCard.setOnClickListener {
             requireActivity().supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, AdminSendMsg())
+                .replace(R.id.fragmentContainer, Admineveryone())
                 .addToBackStack(null)
                 .commit()
         }
-
-        // 🔹 Profile Icon → Go to AdminProfileFragment
-
 
         return view
     }

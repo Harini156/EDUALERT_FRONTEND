@@ -47,16 +47,20 @@
             android:textColor="#555"
             android:layout_marginBottom="16dp"/>
 
-        <!-- Department -->
-        <EditText
-            android:id="@+id/etDepartment"
+        <!-- Department (non-editable) -->
+        <TextView
+            android:id="@+id/tvDepartment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Enter Department"
             android:background="@drawable/input_bg"
             android:padding="12dp"
             android:textSize="16sp"
-            android:layout_marginBottom="12dp"/>
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp"
+            android:enabled="false"
+            android:focusable="false"
+            android:clickable="false"
+            android:text="DEPARTMENT" />
 
         <!-- Year Selection (for Students) -->
         <LinearLayout

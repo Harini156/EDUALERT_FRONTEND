@@ -103,6 +103,7 @@
                 android:textSize="15sp"
                 android:layout_marginBottom="15dp" />
 
+            <!-- Gender Spinner -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -111,15 +112,12 @@
                 android:textColor="#333333"
                 android:layout_marginBottom="5dp" />
 
-            <EditText
-                android:id="@+id/genderField"
+            <Spinner
+                android:id="@+id/genderSpinner"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:hint="Enter your gender"
-                android:drawablePadding="10dp"
                 android:background="@drawable/input_bg"
                 android:paddingStart="15dp"
-                android:textSize="15sp"
                 android:layout_marginBottom="15dp" />
 
             <TextView
@@ -160,6 +158,7 @@
                 android:textSize="15sp"
                 android:layout_marginBottom="15dp" />
 
+            <!-- Year Spinner -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -168,17 +167,14 @@
                 android:textColor="#333333"
                 android:layout_marginBottom="5dp" />
 
-            <EditText
-                android:id="@+id/yearField"
+            <Spinner
+                android:id="@+id/yearSpinner"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:hint="Enter your year"
-                android:drawablePadding="10dp"
                 android:background="@drawable/input_bg"
                 android:paddingStart="15dp"
-                android:textSize="15sp"
                 android:layout_marginBottom="15dp" />
-
+            <!-- CGPA Text Field -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -196,8 +192,10 @@
                 android:background="@drawable/input_bg"
                 android:paddingStart="15dp"
                 android:textSize="15sp"
+                android:inputType="numberDecimal"
                 android:layout_marginBottom="15dp" />
 
+            <!-- Backlogs Text Field -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -215,8 +213,10 @@
                 android:background="@drawable/input_bg"
                 android:paddingStart="15dp"
                 android:textSize="15sp"
+                android:inputType="number"
                 android:layout_marginBottom="15dp" />
 
+            <!-- Stay Type Spinner -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -225,15 +225,12 @@
                 android:textColor="#333333"
                 android:layout_marginBottom="5dp" />
 
-            <EditText
-                android:id="@+id/stayTypeField"
+            <Spinner
+                android:id="@+id/stayTypeSpinner"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:hint="Hosteller / Day Scholar"
-                android:drawablePadding="10dp"
                 android:background="@drawable/input_bg"
                 android:paddingStart="15dp"
-                android:textSize="15sp"
                 android:layout_marginBottom="20dp" />
         </LinearLayout>
 
@@ -264,6 +261,7 @@
                 android:textSize="15sp"
                 android:layout_marginBottom="15dp" />
 
+            <!-- Staff Type Spinner -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -272,15 +270,12 @@
                 android:textColor="#333333"
                 android:layout_marginBottom="5dp" />
 
-            <EditText
-                android:id="@+id/staffTypeField"
+            <Spinner
+                android:id="@+id/staffTypeSpinner"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:hint="Teaching / Non-Teaching"
-                android:drawablePadding="10dp"
                 android:background="@drawable/input_bg"
                 android:paddingStart="15dp"
-                android:textSize="15sp"
                 android:layout_marginBottom="15dp" />
 
             <!-- Wrap Dept & Designation in a container -->
@@ -309,6 +304,7 @@
                     android:textSize="15sp"
                     android:layout_marginBottom="15dp" />
 
+                <!-- Designation Spinner -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -317,15 +313,12 @@
                     android:textColor="#333333"
                     android:layout_marginBottom="5dp" />
 
-                <EditText
-                    android:id="@+id/designationField"
+                <Spinner
+                    android:id="@+id/designationSpinner"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:hint="Enter your designation"
-                    android:drawablePadding="10dp"
                     android:background="@drawable/input_bg"
                     android:paddingStart="15dp"
-                    android:textSize="15sp"
                     android:layout_marginBottom="20dp" />
             </LinearLayout>
         </LinearLayout>

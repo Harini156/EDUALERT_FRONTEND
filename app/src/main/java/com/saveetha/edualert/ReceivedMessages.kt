@@ -1,14 +1,19 @@
-// com/saveetha/edualert/ReceivedMessagesFragment.kt
-package com.saveetha.edualert
+package com.saveetha.edualert.fragments
 
+import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.saveetha.edualert.ApiClient
+import com.saveetha.edualert.R
+import com.saveetha.edualert.ReceivedMessagesResponse
 import com.saveetha.edualert.adapters.ReceivedMessageAdapter
 import com.saveetha.edualert.models.Receivedmsg
 import retrofit2.Call
@@ -19,12 +24,11 @@ class ReceivedMessagesFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var progressBar: ProgressBar
+    private lateinit var emptyText: TextView
     private lateinit var adapter: ReceivedMessageAdapter
-    private val messageList = mutableListOf<Receivedmsg>()
-    private var userType = "Student" // default
-    private var department: String? = null
-    private var year: String? = null
-    private var designation: String? = null
+    private val messages = ArrayList<Receivedmsg>()
+
+    private var userId: String? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -34,45 +38,67 @@ class ReceivedMessagesFragment : Fragment() {
 
         recyclerView = view.findViewById(R.id.recyclerViewMessages)
         progressBar = view.findViewById(R.id.progressBar)
-        recyclerView.layoutManager = LinearLayoutManager(context)
+        emptyText = view.findViewById(R.id.emptyText)
 
-        // ✅ get args from login/session
-        arguments?.let {
-            userType = it.getString("user_type", "Student")
-            department = it.getString("department")
-            year = it.getString("year")
-            designation = it.getString("designation")
-        }
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        adapter = ReceivedMessageAdapter(requireContext(), messageList, userType)
+        val sharedPref = requireContext().getSharedPreferences("EduAlertPrefs", Context.MODE_PRIVATE)
+        userId = sharedPref.getString("USER_ID", null)
+
+        // Adapter only takes context and messages now
+        adapter = ReceivedMessageAdapter(requireContext(), messages)
         recyclerView.adapter = adapter
 
-        fetchMessages()
+        if (userId == null) {
+            showEmpty("User ID not found.")
+        } else {
+            fetchMessages()
+        }
+
         return view
     }
 
     private fun fetchMessages() {
         progressBar.visibility = View.VISIBLE
         recyclerView.visibility = View.GONE
+        emptyText.visibility = View.GONE
 
-        ApiClient.instance.getReceivedMessages(userType, department, year, designation)
-            .enqueue(object : Callback<List<Receivedmsg>> {
-                override fun onResponse(
-                    call: Call<List<Receivedmsg>>,
-                    response: Response<List<Receivedmsg>>
-                ) {
-                    progressBar.visibility = View.GONE
-                    if (response.isSuccessful && response.body() != null) {
-                        messageList.clear()
-                        messageList.addAll(response.body()!!)
-                        recyclerView.visibility = View.VISIBLE
+        Log.d("ReceivedMessages", "Fetching messages for user_id=$userId")
+
+        ApiClient.instance.getReceivedMessages(userId!!).enqueue(object : Callback<ReceivedMessagesResponse> {
+            override fun onResponse(
+                call: Call<ReceivedMessagesResponse>,
+                response: Response<ReceivedMessagesResponse>
+            ) {
+                progressBar.visibility = View.GONE
+                messages.clear()
+
+                val body = response.body()
+                if (body != null) {
+                    if (body.status && !body.messages.isNullOrEmpty()) {
+                        messages.addAll(body.messages)
                         adapter.notifyDataSetChanged()
+                        recyclerView.visibility = View.VISIBLE
+                        emptyText.visibility = View.GONE
+                    } else {
+                        showEmpty(body.message ?: "No messages available.")
                     }
+                } else {
+                    showEmpty("Failed to load messages from server.")
                 }
+            }
 
-                override fun onFailure(call: Call<List<Receivedmsg>>, t: Throwable) {
-                    progressBar.visibility = View.GONE
-                }
-            })
+            override fun onFailure(call: Call<ReceivedMessagesResponse>, t: Throwable) {
+                progressBar.visibility = View.GONE
+                Log.e("ReceivedMessages", "Failed to fetch messages: ${t.message}", t)
+                showEmpty("Failed to fetch messages: ${t.message}")
+            }
+        })
+    }
+
+    private fun showEmpty(message: String) {
+        recyclerView.visibility = View.GONE
+        emptyText.visibility = View.VISIBLE
+        emptyText.text = message
     }
 }

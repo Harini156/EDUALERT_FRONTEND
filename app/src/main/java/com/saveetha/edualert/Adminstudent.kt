@@ -25,7 +25,6 @@ class AdminStudent : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_adminstudent, container, false)
 
-        // Initialize cards and button
         btnStudentContinue = view.findViewById(R.id.btnContinue)
         cardDepartment = view.findViewById(R.id.cardDepartment)
         cardYear = view.findViewById(R.id.cardYear)
@@ -34,7 +33,7 @@ class AdminStudent : Fragment() {
         cardCgpa = view.findViewById(R.id.cardCGPA)
         cardBacklogs = view.findViewById(R.id.cardBacklogs)
 
-        // Toggle check state on click
+        // Toggle check state
         cardDepartment.setOnClickListener { cardDepartment.isChecked = !cardDepartment.isChecked }
         cardYear.setOnClickListener { cardYear.isChecked = !cardYear.isChecked }
         cardStayType.setOnClickListener { cardStayType.isChecked = !cardStayType.isChecked }
@@ -42,10 +41,8 @@ class AdminStudent : Fragment() {
         cardCgpa.setOnClickListener { cardCgpa.isChecked = !cardCgpa.isChecked }
         cardBacklogs.setOnClickListener { cardBacklogs.isChecked = !cardBacklogs.isChecked }
 
-        // Continue button action
         btnStudentContinue.setOnClickListener {
             val selectedOptions = mutableListOf<String>()
-
             if (cardDepartment.isChecked) selectedOptions.add("Department")
             if (cardYear.isChecked) selectedOptions.add("Year")
             if (cardStayType.isChecked) selectedOptions.add("Stay Type")
@@ -55,17 +52,19 @@ class AdminStudent : Fragment() {
 
             if (selectedOptions.isEmpty()) {
                 Toast.makeText(requireContext(), "Please select at least one option", Toast.LENGTH_SHORT).show()
-            } else {
-                val fragment = AdminSendMsg()
-                val bundle = Bundle()
-                bundle.putStringArrayList("selectedOptions", ArrayList(selectedOptions))
-                fragment.arguments = bundle
-
-                parentFragmentManager.beginTransaction()
-                    .replace(R.id.fragmentContainer, fragment)
-                    .addToBackStack(null)
-                    .commit()
+                return@setOnClickListener
             }
+
+            val fragment = AdminSendMsg()
+            val bundle = Bundle()
+            bundle.putStringArrayList("selectedOptions", ArrayList(selectedOptions))
+            bundle.putString("mainSendOption", "students")
+            fragment.arguments = bundle
+
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, fragment)
+                .addToBackStack(null)
+                .commit()
         }
 
         return view

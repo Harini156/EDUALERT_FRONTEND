@@ -87,7 +87,7 @@
                     android:drawableStart="@drawable/ic_id"
                     android:drawablePadding="10dp"
                     android:background="@drawable/input_bg"
-                    android:paddingStart="15dp"
+                    android:paddingStart="5dp"
                     android:textSize="15sp"
                     android:textColor="#000000"
                     android:layout_marginBottom="15dp" />
@@ -110,7 +110,7 @@
                     android:drawableStart="@drawable/ic_email"
                     android:drawablePadding="10dp"
                     android:background="@drawable/input_bg"
-                    android:paddingStart="15dp"
+                    android:paddingStart="5dp"
                     android:textSize="15sp"
                     android:textColor="#000000"
                     android:layout_marginBottom="15dp" />
@@ -133,7 +133,7 @@
                     android:drawableStart="@drawable/ic_role"
                     android:drawablePadding="10dp"
                     android:background="@drawable/input_bg"
-                    android:paddingStart="15dp"
+                    android:paddingStart="5dp"
                     android:textSize="15sp"
                     android:textColor="#000000"
                     android:text="Administrator" />

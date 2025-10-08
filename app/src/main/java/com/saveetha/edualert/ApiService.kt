@@ -20,6 +20,18 @@ interface ApiService {
         @Field("year") year: String? = null
     ): Call<RegisterResponse>
 
+    // LOGIN
+    // ----------------------
+    @FormUrlEncoded
+    @POST("api/login.php")
+    fun loginUser(
+        @Field("email") email: String,
+        @Field("password") password: String,
+        @Field("role") role: String
+    ): Call<LoginResponse>
+
+
+
     // Save Student Details
     @FormUrlEncoded
     @POST("api/student_details.php")
@@ -116,7 +128,8 @@ interface ApiService {
 
     @Multipart
     @POST("api/hodsendmessage.php")
-    fun sendMessages(
+    fun sendStaffMessage(
+        @Part("sender_id") senderId: RequestBody,
         @Part("title") title: RequestBody,
         @Part("content") content: RequestBody,
         @Part("recipient_type") recipientType: RequestBody,
@@ -126,21 +139,44 @@ interface ApiService {
         @Part attachment: MultipartBody.Part?
     ): Call<HodMessageResponse>
 
-    @GET("api/staffsentmsg.php") // Your PHP file endpoint
-    fun getStaffMessages(): Call<StaffMessagesResponse>
+    @GET("api/staffsentmsg.php")
+    fun getStaffMessages(
+        @Query("sender_id") senderId: String
+    ): Call<StaffMessagesResponse>
 
 
-    @GET("api/gethodmsg.php")   // your PHP backend
+    @FormUrlEncoded
+    @POST("api/gethodmsg.php")
     fun getReceivedMessages(
-        @Query("user_type") userType: String,
-        @Query("department") department: String?,
-        @Query("year") year: String?,
-        @Query("designation") designation: String?
-    ): Call<List<Receivedmsg>>
+        @Field("user_id") userId: String
+    ): Call<ReceivedMessagesResponse>
 
     @FormUrlEncoded
     @POST("api/staff_details.php")
     fun getStaffDetails(
         @Field("user_id") userId: String
     ): Call<StaffDetailsResponse>
+
+    @FormUrlEncoded
+    @POST("api/student_details.php")
+    fun getStudentDetails(
+        @Field("user_id") userId: String
+    ): Call<StudentDetailsResponse>
+
+    @FormUrlEncoded
+    @POST("api/getadminmsg.php")
+    fun getAdminMessages(
+        @Field("user_id") userId: String
+    ): Call<GetAdminMessagesResponse>
+
+
+
+    @FormUrlEncoded
+    @POST("api/staffdelete.php")
+    fun staffDeleteMessage(
+        @Field("message_id") messageId: Long,
+        @Field("sender_id") senderId: String
+    ): Call<StaffDeleteMessageResponse>
+
+
 }

@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
 import com.saveetha.edualert.fragments.AdminMessagesFragment
-import com.saveetha.edualert.ReceivedMessagesFragment
+import com.saveetha.edualert.fragments.ReceivedMessagesFragment
 
 class StaffFragment : Fragment() {
 
@@ -22,26 +22,27 @@ class StaffFragment : Fragment() {
         val messagesFromAdminCard = view.findViewById<LinearLayout>(R.id.messagesFromAdminCard)
         val messagesFromHodCard = view.findViewById<LinearLayout>(R.id.messagesFromHodCard)
 
-        // ✅ Get staff type from arguments
+        // Get staff type from arguments
         staffType = arguments?.getString("staff_type", "Teaching")
 
-        // ✅ Hide HOD card for Non-Teaching staff
-        if (staffType.equals("Non-Teaching", ignoreCase = true)) {
+        // Normalize staff type for consistent comparison
+        val normalizedStaffType = staffType?.trim()?.lowercase()
+        if (normalizedStaffType == "non-teaching") {
             messagesFromHodCard.visibility = View.GONE
         }
 
-        // Navigate to "Messages from Admin"
+        // 🔹 Messages from Admin
         messagesFromAdminCard.setOnClickListener {
             requireActivity().supportFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, AdminMessagesFragment())
+                .replace(R.id.fragmentContainer, AdminMessagesFragment())
                 .addToBackStack(null)
                 .commit()
         }
 
-        // Navigate to "Messages from HOD"
+        // 🔹 Messages from HOD
         messagesFromHodCard.setOnClickListener {
             requireActivity().supportFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, ReceivedMessagesFragment())
+                .replace(R.id.fragmentContainer, ReceivedMessagesFragment())
                 .addToBackStack(null)
                 .commit()
         }

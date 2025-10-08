@@ -1,5 +1,6 @@
 package com.saveetha.edualert
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,7 +11,6 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.saveetha.edualert.adapters.MessageAdapter
-
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -21,6 +21,7 @@ class StaffSentFragment : Fragment() {
     private lateinit var adapter: MessageAdapter
     private val sentList = mutableListOf<Message>()
     private lateinit var progressBar: ProgressBar
+    private lateinit var senderId: String
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -32,10 +33,15 @@ class StaffSentFragment : Fragment() {
         progressBar = view.findViewById(R.id.progressBar)
         recyclerView.layoutManager = LinearLayoutManager(context)
 
-        adapter = MessageAdapter(requireContext(), sentList)
+        // ✅ Get logged-in staff ID from SharedPreferences
+        val sharedPref = requireContext().getSharedPreferences("EduAlertPrefs", Context.MODE_PRIVATE)
+        senderId = sharedPref.getString("USER_ID", "") ?: ""
+
+        // ✅ Pass senderId to adapter
+        adapter = MessageAdapter(requireContext(), sentList, senderId)
         recyclerView.adapter = adapter
 
-        fetchStaffMessages() // Fetch from backend
+        fetchStaffMessages()
 
         return view
     }
@@ -44,7 +50,7 @@ class StaffSentFragment : Fragment() {
         progressBar.visibility = View.VISIBLE
         recyclerView.visibility = View.GONE
 
-        ApiClient.instance.getStaffMessages().enqueue(object : Callback<StaffMessagesResponse> {
+        ApiClient.instance.getStaffMessages(senderId).enqueue(object : Callback<StaffMessagesResponse> {
             override fun onResponse(
                 call: Call<StaffMessagesResponse>,
                 response: Response<StaffMessagesResponse>
@@ -57,7 +63,7 @@ class StaffSentFragment : Fragment() {
                     sentList.addAll(response.body()?.messages ?: emptyList())
                     adapter.notifyDataSetChanged()
                 } else {
-                    Toast.makeText(context, "Failed to fetch messages", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "No messages found", Toast.LENGTH_SHORT).show()
                 }
             }
 
