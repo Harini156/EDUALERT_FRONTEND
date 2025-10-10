@@ -52,7 +52,7 @@ class AdminStaf : Fragment() {
             fragment.arguments = bundle
 
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, fragment)
+                .replace(R.id.fragmentAdminContainer, fragment)
                 .addToBackStack(null)
                 .commit()
         }

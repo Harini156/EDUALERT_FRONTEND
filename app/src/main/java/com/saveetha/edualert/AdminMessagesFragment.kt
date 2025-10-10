@@ -1,4 +1,4 @@
-package com.saveetha.edualert.fragments
+package com.saveetha.edualert
 
 import android.content.Context
 import android.os.Bundle
@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.saveetha.edualert.ApiClient
 import com.saveetha.edualert.GetAdminMessagesResponse
 import com.saveetha.edualert.R
-import com.saveetha.edualert.adapters.AdminMessageAdapter
+//import com.saveetha.edualert.AdminMessageAdapter
 import com.saveetha.edualert.models.AdminMessage
 import retrofit2.Call
 import retrofit2.Callback

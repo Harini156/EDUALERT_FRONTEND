@@ -30,7 +30,6 @@
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
             android:src="@drawable/logo"
-            android:contentDescription="App Logo"
             android:scaleType="fitCenter" />
     </RelativeLayout>
 
@@ -50,10 +49,9 @@
         android:paddingEnd="20dp"
         android:layout_marginBottom="15dp"
         android:elevation="3dp"
-        android:clipToOutline="true"
         android:clickable="true"
         android:focusable="true"
-        android:foreground="?attr/selectableItemBackground">
+        >
 
         <TextView
             android:layout_width="0dp"
@@ -82,10 +80,9 @@
         android:paddingEnd="20dp"
         android:layout_marginBottom="15dp"
         android:elevation="3dp"
-        android:clipToOutline="true"
         android:clickable="true"
         android:focusable="true"
-        android:foreground="?attr/selectableItemBackground">
+        >
 
         <TextView
             android:layout_width="0dp"
@@ -114,10 +111,9 @@
         android:paddingEnd="20dp"
         android:layout_marginBottom="20dp"
         android:elevation="3dp"
-        android:clipToOutline="true"
         android:clickable="true"
         android:focusable="true"
-        android:foreground="?attr/selectableItemBackground">
+        >
 
         <TextView
             android:layout_width="0dp"

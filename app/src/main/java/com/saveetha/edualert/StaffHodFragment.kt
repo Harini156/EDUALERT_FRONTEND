@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
-import com.saveetha.edualert.fragments.AdminMessagesFragment
+import com.saveetha.edualert.AdminMessagesFragment
 
 class StaffHodFragment : Fragment() {
 

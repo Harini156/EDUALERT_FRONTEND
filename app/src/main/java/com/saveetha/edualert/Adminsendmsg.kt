@@ -12,6 +12,7 @@ import android.widget.*
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Call
@@ -154,11 +155,12 @@ class AdminSendMsg : Fragment() {
                 inputStream?.close()
                 bytes?.let {
                     val mimeType = requireContext().contentResolver.getType(uri) ?: "application/octet-stream"
-                    val requestFile = RequestBody.create(MediaType.parse(mimeType), it)
+                    val requestFile = RequestBody.create(mimeType.toMediaTypeOrNull(), it)
                     val fileName = uri.lastPathSegment ?: "attachment"
                     filePart = MultipartBody.Part.createFormData("attachment", fileName, requestFile)
                 }
             }
+            Toast.makeText(requireContext(),"Please wait...", Toast.LENGTH_LONG).show()
 
             // API call
             ApiClient.instance.sendMessage(

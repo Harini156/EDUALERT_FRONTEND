@@ -46,14 +46,14 @@ class AdminNavActivity : AppCompatActivity() {
 
         supportFragmentManager.addOnBackStackChangedListener {
             val currentFragment =
-                supportFragmentManager.findFragmentById(R.id.fragmentContainer)
+                supportFragmentManager.findFragmentById(R.id.fragmentAdminContainer)
             updateBottomNavVisibility(currentFragment)
         }
     }
 
     private fun loadFragment(fragment: Fragment, addToBackStack: Boolean = true) {
         val transaction = supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, fragment)
+            .replace(R.id.fragmentAdminContainer, fragment)
 
         if (addToBackStack) transaction.addToBackStack(null)
         transaction.commitAllowingStateLoss() // safer to avoid IllegalStateException

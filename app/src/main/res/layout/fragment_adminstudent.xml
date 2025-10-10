@@ -46,22 +46,19 @@
         </LinearLayout>
 
         <!-- Grid of Cards -->
-        <androidx.gridlayout.widget.GridLayout
+        <GridLayout
             android:id="@+id/gridFilters"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:alignmentMode="alignMargins"
-            app:columnCount="2"
-            app:rowCount="3"
-            app:useDefaultMargins="true">
+            android:columnCount="2"
+            >
 
             <!-- Department Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardDepartment"
                 android:layout_width="0dp"
                 android:layout_height="120dp"
-                app:layout_columnWeight="1"
-                app:layout_rowWeight="1"
+                android:layout_columnWeight="1"
                 app:cardCornerRadius="20dp"
                 android:checkable="true"
                 app:checkedIcon="@drawable/ic_check"
@@ -107,8 +104,7 @@
                 android:id="@+id/cardYear"
                 android:layout_width="0dp"
                 android:layout_height="120dp"
-                app:layout_columnWeight="1"
-                app:layout_rowWeight="1"
+                android:layout_columnWeight="1"
                 app:cardCornerRadius="20dp"
                 android:checkable="true"
                 app:checkedIcon="@drawable/ic_check"
@@ -154,8 +150,7 @@
                 android:id="@+id/cardCGPA"
                 android:layout_width="0dp"
                 android:layout_height="120dp"
-                app:layout_columnWeight="1"
-                app:layout_rowWeight="1"
+                android:layout_columnWeight="1"
                 app:cardCornerRadius="20dp"
                 android:checkable="true"
                 app:checkedIcon="@drawable/ic_check"
@@ -201,8 +196,7 @@
                 android:id="@+id/cardBacklogs"
                 android:layout_width="0dp"
                 android:layout_height="120dp"
-                app:layout_columnWeight="1"
-                app:layout_rowWeight="1"
+                android:layout_columnWeight="1"
                 app:cardCornerRadius="20dp"
                 android:checkable="true"
                 app:checkedIcon="@drawable/ic_check"
@@ -248,8 +242,7 @@
                 android:id="@+id/cardStayType"
                 android:layout_width="0dp"
                 android:layout_height="120dp"
-                app:layout_columnWeight="1"
-                app:layout_rowWeight="1"
+                android:layout_columnWeight="1"
                 app:cardCornerRadius="20dp"
                 android:checkable="true"
                 app:checkedIcon="@drawable/ic_check"
@@ -295,8 +288,7 @@
                 android:id="@+id/cardGender"
                 android:layout_width="0dp"
                 android:layout_height="120dp"
-                app:layout_columnWeight="1"
-                app:layout_rowWeight="1"
+                android:layout_columnWeight="1"
                 app:cardCornerRadius="20dp"
                 android:checkable="true"
                 app:checkedIcon="@drawable/ic_check"
@@ -337,7 +329,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-        </androidx.gridlayout.widget.GridLayout>
+        </GridLayout>
 
         <!-- Spacer -->
         <View

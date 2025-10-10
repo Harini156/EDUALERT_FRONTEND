@@ -1,4 +1,4 @@
-package com.saveetha.edualert.adapters
+package com.saveetha.edualert
 
 import android.content.Context
 import android.content.Intent
@@ -9,9 +9,9 @@ import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
-import com.saveetha.edualert.ImageViewerActivity
-import com.saveetha.edualert.R
 import com.saveetha.edualert.models.AdminMessage
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class AdminMessageAdapter(
     private val context: Context,
@@ -85,8 +85,8 @@ class AdminMessageAdapter(
 
         // Sent at
         holder.tvCreatedAt.text = try {
-            val inputFormat = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
-            val outputFormat = java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.getDefault())
+            val inputFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+            val outputFormat = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
             val date = inputFormat.parse(msg.createdAt)
             if (date != null) "Sent at: ${outputFormat.format(date)}" else "Sent at: ${msg.createdAt}"
         } catch (e: Exception) {

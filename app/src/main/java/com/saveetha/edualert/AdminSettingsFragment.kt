@@ -22,7 +22,7 @@ class AdminSettingsFragment : Fragment() {
         val backButton: ImageView = view.findViewById(R.id.backButton)
         backButton.setOnClickListener {
             requireActivity().supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, AdminHomeFragment())
+                .replace(R.id.fragmentAdminContainer, AdminHomeFragment())
                 .addToBackStack(null)
                 .commit()
         }
@@ -31,7 +31,7 @@ class AdminSettingsFragment : Fragment() {
         val myProfile: LinearLayout = view.findViewById(R.id.myProfileLayout)
         myProfile.setOnClickListener {
             requireActivity().supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, ProfileAdmin())
+                .replace(R.id.fragmentAdminContainer, ProfileAdmin())
                 .addToBackStack(null)
                 .commit()
         }
@@ -40,7 +40,7 @@ class AdminSettingsFragment : Fragment() {
         val changePassword: LinearLayout = view.findViewById(R.id.changePasswordLayout)
         changePassword.setOnClickListener {
             requireActivity().supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, ChangePasswordFragment())
+                .replace(R.id.fragmentAdminContainer, ChangePasswordFragment())
                 .addToBackStack(null)
                 .commit()
         }
@@ -49,7 +49,7 @@ class AdminSettingsFragment : Fragment() {
         val helpSupport: LinearLayout = view.findViewById(R.id.helpSupportLayout)
         helpSupport.setOnClickListener {
             requireActivity().supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, HelpSupportFragment())
+                .replace(R.id.fragmentAdminContainer, HelpSupportFragment())
                 .addToBackStack(null)
                 .commit()
         }
@@ -58,7 +58,7 @@ class AdminSettingsFragment : Fragment() {
         val termsConditions: LinearLayout = view.findViewById(R.id.termsLayout)
         termsConditions.setOnClickListener {
             requireActivity().supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, TermsConditionsFragment())
+                .replace(R.id.fragmentAdminContainer, TermsConditionsFragment())
                 .addToBackStack(null)
                 .commit()
         }

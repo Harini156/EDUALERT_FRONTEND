@@ -182,7 +182,7 @@
                     android:layout_height="20dp"
                     android:layout_marginStart="8dp"
                     android:src="@drawable/ic_cross"
-                    android:tint="#922381"/>
+                    app:tint="#922381"/>
             </LinearLayout>
 
             <!-- Send Button -->

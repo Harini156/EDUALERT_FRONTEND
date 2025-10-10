@@ -45,21 +45,22 @@
         </LinearLayout>
 
         <!-- Grid with 3 cards -->
-        <androidx.gridlayout.widget.GridLayout
+        <GridLayout
             android:id="@+id/gridSendTo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:columnCount="2"
-            app:useDefaultMargins="true"
-            android:alignmentMode="alignMargins">
+            android:columnCount="2"
+            android:rowCount="2"
+            android:orientation="horizontal"
+            >
 
             <!-- Students Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardStudents"
                 android:layout_width="0dp"
                 android:layout_height="140dp"
-                app:layout_columnWeight="1"
                 app:cardCornerRadius="20dp"
+                android:layout_columnWeight="1"
                 android:checkable="true"
                 app:checkedIcon="@drawable/ic_check"
                 app:strokeColor="#922381"
@@ -104,13 +105,10 @@
                 android:id="@+id/cardStaff"
                 android:layout_width="0dp"
                 android:layout_height="140dp"
-                app:layout_columnWeight="1"
+                android:layout_columnWeight="1"
                 app:cardCornerRadius="20dp"
-                android:checkable="true"
-                app:checkedIcon="@drawable/ic_check"
                 app:strokeColor="#922381"
                 app:cardBackgroundColor="@android:color/white"
-                android:foreground="?attr/selectableItemBackground"
                 android:layout_margin="8dp">
 
                 <LinearLayout
@@ -146,15 +144,17 @@
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Both Card -->
+
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardBoth"
                 android:layout_width="0dp"
                 android:layout_height="140dp"
-                app:layout_columnWeight="1"
                 app:cardCornerRadius="20dp"
                 android:checkable="true"
+                android:layout_columnWeight="1"
                 app:checkedIcon="@drawable/ic_check"
                 app:strokeColor="#922381"
+
                 app:cardBackgroundColor="@android:color/white"
                 android:foreground="?attr/selectableItemBackground"
                 android:layout_margin="8dp">
@@ -191,7 +191,8 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-        </androidx.gridlayout.widget.GridLayout>
+
+        </GridLayout>
 
         <!-- Spacer -->
         <View

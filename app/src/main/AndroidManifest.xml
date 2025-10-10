@@ -33,47 +33,8 @@
         <activity
             android:name=".Details"
             android:exported="false" />
-        <activity
-            android:name=".StudentGroup"
-            android:exported="false" />
-        <activity
-            android:name=".StudentDashboardActivity"
-            android:exported="false" />
-        <activity
-            android:name=".SendMessageActivity"
-            android:exported="false" />
-        <activity
-            android:name=".StaffGrpDashboard"
-            android:exported="false" />
-        <activity
-            android:name=".StaffDashboardPanelActivity"
-            android:exported="false" />
-        <activity
-            android:name=".CreateAccount"
-            android:exported="false" />
-        <activity
-            android:name=".NewAnnouncementActivity"
-            android:exported="false" />
-        <activity
-            android:name=".GroupDashboardActivity"
-            android:exported="false" />
-        <activity
-            android:name=".PublicGroupsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.EduAlert" />
-        <activity
-            android:name=".GroupDetailsActivity"
-            android:exported="false" />
-        <activity
-            android:name=".GroupCreatedActivity"
-            android:exported="false" />
-        <activity
-            android:name=".CreateGroupActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ContactSupport"
-            android:exported="false"
-            android:theme="@style/Theme.EduAlert" />
+
+
         <activity
             android:name=".AdminNavActivity"
             android:exported="false" />

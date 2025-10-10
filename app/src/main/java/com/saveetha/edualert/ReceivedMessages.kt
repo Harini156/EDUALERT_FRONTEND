@@ -1,4 +1,4 @@
-package com.saveetha.edualert.fragments
+package com.saveetha.edualert
 
 import android.content.Context
 import android.os.Bundle

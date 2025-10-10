@@ -14,6 +14,7 @@ import android.widget.*
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Call
@@ -177,7 +178,7 @@ class StaffSendMsg : Fragment() {
             inputStream?.close()
             bytes?.let {
                 val mimeType = requireContext().contentResolver.getType(uri) ?: "application/octet-stream"
-                val requestFile = RequestBody.create(MediaType.parse(mimeType), it)
+                val requestFile = RequestBody.create(mimeType.toMediaTypeOrNull(), it)
                 MultipartBody.Part.createFormData("attachment", uri.lastPathSegment ?: "attachment", requestFile)
             }
         }
